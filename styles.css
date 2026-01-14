@@ -1,0 +1,432 @@
+:root {
+    --bg: #0b1020;
+    --border: rgba(255, 255, 255, .12);
+    --muted: rgba(255, 255, 255, .7);
+    --muted2: rgba(255, 255, 255, .55);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial;
+    background: radial-gradient(1200px 600px at 15% -10%, rgba(80, 120, 255, .20), transparent 55%),
+        radial-gradient(900px 500px at 90% 0%, rgba(255, 120, 120, .15), transparent 55%),
+        var(--bg);
+    color: white;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 26px;
+}
+
+/* Bigger overall container (desktop/tablet) */
+.app {
+    width: min(1040px, 100%);
+}
+
+.header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.title {
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.subtitle {
+    font-size: 12px;
+    color: var(--muted2);
+}
+
+.card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .02));
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 26px;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, .35);
+}
+
+/* Desktop / wide layout */
+.top {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 22px;
+    align-items: center;
+}
+
+/* Sprite panel */
+.spriteWrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    min-height: 340px;
+    overflow: hidden;
+}
+
+img#sprite {
+    width: min(290px, 78vw);
+    height: auto;
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .35));
+}
+
+.loadingOverlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    gap: 10px;
+    background: rgba(10, 12, 18, 0.55);
+    backdrop-filter: blur(4px);
+}
+
+.loadingOverlay.hidden {
+    display: none;
+}
+
+.spinner {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: 3px solid rgba(255, 255, 255, .25);
+    border-top-color: rgba(255, 255, 255, .85);
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loadingText {
+    font-size: 12px;
+    color: rgba(255, 255, 255, .85);
+}
+
+.details.hidden {
+    display: none;
+}
+
+.nameRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.pokeName {
+    font-size: 30px;
+    font-weight: 950;
+}
+
+.pokeId {
+    font-size: 12px;
+    color: var(--muted2);
+}
+
+/* Type icons */
+.types {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.types img {
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, .20);
+    background: rgba(0, 0, 0, .18);
+    padding: 8px 16px;
+}
+
+.sectionTitle {
+    font-size: 12px;
+    color: var(--muted2);
+    margin: 14px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+
+/* Abilities */
+.abilities {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pill {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .03);
+    font-size: 14px;
+}
+
+/* Tooltip pills */
+.pill.tip {
+    position: relative;
+    cursor: help;
+    outline: none;
+}
+
+/* Tooltip: default (desktop/tablet) centers above */
+.pill.tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(100% + 12px);
+    width: min(420px, 80vw);
+    background: rgba(10, 12, 18, .96);
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 14px;
+    padding: 10px 12px;
+    color: rgba(255, 255, 255, .92);
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: normal;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s ease;
+    z-index: 20;
+}
+
+.pill.tip::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    bottom: calc(100% + 6px);
+    width: 10px;
+    height: 10px;
+    background: rgba(10, 12, 18, .96);
+    border-left: 1px solid rgba(255, 255, 255, .18);
+    border-top: 1px solid rgba(255, 255, 255, .18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s ease;
+    z-index: 21;
+}
+
+.pill.tip:hover::after,
+.pill.tip:hover::before,
+.pill.tip:focus::after,
+.pill.tip:focus::before,
+.pill.tip.open::after,
+.pill.tip.open::before {
+    opacity: 1;
+}
+
+/* Stats */
+.stats {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.statRow {
+    display: grid;
+    grid-template-columns: 130px 48px 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+.statLabel {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.statVal {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+}
+
+.bar {
+    height: 16px;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.bar>div {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width .35s ease;
+}
+
+/* Buttons: big tap targets */
+.actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: 1px solid rgba(255, 255, 255, .18);
+    background: rgba(255, 255, 255, .06);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+button:hover {
+    background: rgba(255, 255, 255, .10);
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.hint {
+    margin-top: 10px;
+    color: var(--muted2);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.error {
+    margin-top: 10px;
+    color: #ffb3b3;
+    font-size: 13px;
+    white-space: pre-wrap;
+}
+
+.footer {
+    margin-top: 14px;
+    color: rgba(255, 255, 255, .40);
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+/* =========================
+   Mobile responsiveness
+   ========================= */
+@media (max-width: 760px) {
+    body {
+        padding: 16px;
+        place-items: stretch;
+    }
+
+    .app {
+        width: 100%;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    .title {
+        font-size: 20px;
+    }
+
+    .subtitle {
+        font-size: 12px;
+    }
+
+    .card {
+        padding: 16px;
+        border-radius: 18px;
+    }
+
+    /* Stack sprite over details */
+    .top {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        align-items: stretch;
+    }
+
+    .spriteWrap {
+        min-height: 260px;
+        padding: 14px;
+        border-radius: 16px;
+    }
+
+    img#sprite {
+        width: min(240px, 80vw);
+    }
+
+    .pokeName {
+        font-size: 26px;
+    }
+
+    /* Slightly smaller type icons but still big */
+    .types {
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .types img {
+        height: 38px;
+        padding: 7px 14px;
+    }
+
+    /* Stats rows fit better */
+    .statRow {
+        grid-template-columns: 78px 44px 1fr;
+        gap: 10px;
+    }
+
+    /* Buttons full width for easy tapping */
+    .actions {
+        justify-content: stretch;
+    }
+
+    button {
+        flex: 1 1 auto;
+        width: 100%;
+        padding: 13px 16px;
+        border-radius: 14px;
+    }
+
+    /* Tooltip: align left so it doesn’t clip off-screen */
+    .pill.tip::after {
+        left: 0;
+        transform: none;
+        bottom: calc(100% + 10px);
+        width: min(520px, 86vw);
+    }
+
+    .pill.tip::before {
+        left: 18px;
+        transform: rotate(45deg);
+        bottom: calc(100% + 5px);
+    }
+}
+
+/* Prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .bar>div {
+        transition: none;
+    }
+
+    .spinner {
+        animation: none;
+    }
+}

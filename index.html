@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PokéVGC Quiz — Reg F (Static)</title>
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+    <div class="app">
+        <div class="header">
+            <div class="title">PokéVGC Quiz</div>
+            <div class="subtitle">Regulation F • Static • See Pokémon → recall → Show</div>
+        </div>
+
+        <div class="card">
+            <div class="top">
+                <div class="spriteWrap">
+                    <img id="sprite" alt="pokemon sprite" />
+                    <div id="loadingOverlay" class="loadingOverlay hidden">
+                        <div class="spinner"></div>
+                        <div class="loadingText" id="loadingText">Loading…</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div id="details" class="details hidden">
+                        <div class="nameRow">
+                            <div class="pokeName" id="pokeName"></div>
+                            <div class="pokeId" id="pokeId"></div>
+                        </div>
+
+                        <div class="types" id="types"></div>
+
+                        <div class="sectionTitle">Abilities</div>
+                        <div class="abilities" id="abilities"></div>
+
+                        <div class="sectionTitle">Base stats</div>
+                        <div class="stats" id="stats"></div>
+
+                        <div class="hint" id="hint"></div>
+                    </div>
+
+                    <div class="actions">
+                        <button id="showBtn">Show</button>
+                        <button id="nextBtn">Next</button>
+                    </div>
+
+                    <div id="error" class="error"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            First load may take a moment (building Reg F pool). After that it’s cached in your browser.
+        </div>
+    </div>
+
+    <script src="./app.js"></script>
+</body>
+
+</html>
