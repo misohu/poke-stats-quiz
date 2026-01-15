@@ -1,7 +1,6 @@
 const POKEAPI = "https://pokeapi.co/api/v2";
 const BASE_STAT_CAP = 255;
 
-// Regulation F extras + banned (same as your backend version)
 const REG_F_EXTRAS = new Set([
   "raikou","entei","suicune",
   "regirock","regice","registeel",
@@ -41,26 +40,28 @@ let pool = [];
 let current = null;
 
 const cache = {
-  abilityDesc: new Map(),   // abilityName -> desc
-  isInSV: new Map(),        // pokemonName -> true/false
-  pokemon: new Map(),       // pokemonName -> json
-  species: new Map(),       // speciesName -> json
+  abilityDesc: new Map(),
+  isInSV: new Map(),
+  pokemon: new Map(),
+  species: new Map(),
 };
 
 function setError(msg) { el("error").textContent = msg || ""; }
+
 function setLoading(on, text = "Loading…") {
   el("loadingText").textContent = text;
   el("loadingOverlay").classList.toggle("hidden", !on);
   el("nextBtn").disabled = on;
-  // showBtn stays enabled only if we already have a current mon and not loading
   el("showBtn").disabled = on || !current;
 }
+
 function hideDetails() {
   el("details").classList.add("hidden");
   el("showBtn").disabled = false;
   setError("");
   closeAllAbilityTips();
 }
+
 function showDetails() {
   el("details").classList.remove("hidden");
   el("showBtn").disabled = true;
@@ -128,16 +129,12 @@ function displayName(name) {
   return (name || "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-// ---- Regulation F pool building ----
-
 async function resolvePokedexName(preferred) {
-  // Try direct first
   try {
     await fetchJson(`${POKEAPI}/pokedex/${preferred}`);
     return preferred;
   } catch {}
 
-  // Fallback: list all pokedex names and find best match
   const all = await fetchJson(`${POKEAPI}/pokedex?limit=5000&offset=0`);
   const names = (all.results || []).map((x) => x.name).filter(Boolean);
 
@@ -171,7 +168,6 @@ function loadPoolFromLocalStorage() {
     const j = JSON.parse(raw);
     if (!j || j.v !== 1 || !Array.isArray(j.pool)) return null;
 
-    // Keep cache for 30 days
     const ageDays = (Date.now() - (j.ts || 0)) / (1000 * 60 * 60 * 24);
     if (ageDays > 30) return null;
 
@@ -192,7 +188,6 @@ async function buildRegFPool() {
       try {
         return await getPokedexSpeciesSet(k);
       } catch (e) {
-        // If one pokedex key fails, continue but warn.
         console.warn("Failed to load pokedex:", k, e);
         return new Set();
       }
@@ -202,15 +197,12 @@ async function buildRegFPool() {
   const union = new Set();
   for (const s of sets) for (const x of s) union.add(x);
   for (const x of REG_F_EXTRAS) union.add(x);
-
   for (const b of REG_F_BANNED_SPECIES) union.delete(b);
 
   const arr = Array.from(union).sort();
   savePoolToLocalStorage(arr);
   return arr;
 }
-
-// ---- Picking a valid SV variety for a species ----
 
 async function isInSV(pokemonName) {
   if (cache.isInSV.has(pokemonName)) return cache.isInSV.get(pokemonName);
@@ -230,18 +222,14 @@ async function pickSVVarietyForSpecies(speciesName) {
   const s = await getSpecies(speciesName);
   const vars = s.varieties || [];
 
-  // Prefer a variety that appears in Scarlet/Violet
   for (const v of vars) {
     const pkm = v?.pokemon?.name;
     if (pkm && (await isInSV(pkm))) return pkm;
   }
 
-  // Fallback to default variety
   const def = vars.find((v) => v.is_default)?.pokemon?.name;
   return def || speciesName;
 }
-
-// ---- Render ----
 
 function renderPokemon(payload) {
   el("sprite").src = payload.image || "";
@@ -264,10 +252,9 @@ function renderPokemon(payload) {
     const span = document.createElement("span");
     span.className = "pill tip";
     span.textContent = a.name || "";
-    span.dataset.tip = a.desc || "No description found.";
+    span.dataset.tip = (a.desc || "No description found.").trim();
     span.tabIndex = 0;
 
-    // Tap/click toggles tooltip (mobile)
     span.addEventListener("click", (ev) => {
       ev.stopPropagation();
       const isOpen = span.classList.contains("open");
@@ -306,7 +293,6 @@ function renderPokemon(payload) {
     const v = Math.max(0, Number(s[k] || 0));
     const frac = Math.min(v / cap, 1);
 
-    // Low red -> high green
     const hue = Math.round(120 * frac);
     fill.style.background = `hsl(${hue}, 70%, 45%)`;
     fill.style.width = `${Math.round(frac * 100)}%`;
@@ -321,19 +307,14 @@ function renderPokemon(payload) {
   el("hint").textContent = `Pool: Regulation F • Data: PokéAPI • Type icons: Pokémon Showdown`;
 }
 
-// ---- Main flow ----
-
 async function loadNext() {
   hideDetails();
   setLoading(true, "Loading Pokémon…");
 
   try {
-    if (!pool.length) {
-      pool = await buildRegFPool();
-    }
+    if (!pool.length) pool = await buildRegFPool();
     if (!pool.length) throw new Error("Reg F pool is empty.");
 
-    // Try several times in case a species/variety fails to resolve
     let lastErr = null;
     for (let attempt = 0; attempt < 15; attempt++) {
       const species = pool[Math.floor(Math.random() * pool.length)];
@@ -343,17 +324,13 @@ async function loadNext() {
         const pokemonName = await pickSVVarietyForSpecies(species);
         const p = await getPokemon(pokemonName);
 
-        // Types
         const typesSorted = (p.types || []).slice().sort((a,b) => (a.slot ?? 99) - (b.slot ?? 99));
         const types = typesSorted.map((t) => {
           const name = t?.type?.name || "unknown";
           return { name, icon: typeIconUrl(name) };
         });
 
-        // Abilities with descriptions
-        const abilitiesRaw = (p.abilities || []).slice()
-          .sort((a,b) => (a.slot ?? 99) - (b.slot ?? 99));
-
+        const abilitiesRaw = (p.abilities || []).slice().sort((a,b) => (a.slot ?? 99) - (b.slot ?? 99));
         const abilities = [];
         for (const a of abilitiesRaw) {
           const apiName = a?.ability?.name;
@@ -364,7 +341,6 @@ async function loadNext() {
           abilities.push({ name, desc, hidden: !!a.is_hidden });
         }
 
-        // Base stats
         const base_stats = {};
         for (const st of p.stats || []) {
           const n = st?.stat?.name;
@@ -372,7 +348,6 @@ async function loadNext() {
           if (typeof n === "string" && typeof v === "number") base_stats[n] = v;
         }
 
-        // Sprite (prefer official artwork)
         const sprites = p.sprites || {};
         const other = sprites.other || {};
         const image =
@@ -410,7 +385,6 @@ async function loadNext() {
 el("showBtn").addEventListener("click", () => { if (current) showDetails(); });
 el("nextBtn").addEventListener("click", loadNext);
 
-// Initial
 (async () => {
   setLoading(true, "Preparing…");
   try {

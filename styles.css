@@ -9,6 +9,11 @@
     box-sizing: border-box;
 }
 
+html,
+body {
+    width: 100%;
+}
+
 body {
     margin: 0;
     font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial;
@@ -20,11 +25,12 @@ body {
     display: grid;
     place-items: center;
     padding: 26px;
+    overflow-x: hidden;
 }
 
-/* Bigger overall container (desktop/tablet) */
+/* a bit wider on desktop */
 .app {
-    width: min(1040px, 100%);
+    width: min(1120px, 100%);
 }
 
 .header {
@@ -53,7 +59,6 @@ body {
     box-shadow: 0 12px 38px rgba(0, 0, 0, .35);
 }
 
-/* Desktop / wide layout */
 .top {
     display: grid;
     grid-template-columns: 340px 1fr;
@@ -114,9 +119,12 @@ img#sprite {
     color: rgba(255, 255, 255, .85);
 }
 
+/* Details */
 .details.hidden {
     display: none;
 }
+
+/* default for mobile; desktop overrides below */
 
 .nameRow {
     display: flex;
@@ -176,14 +184,13 @@ img#sprite {
     font-size: 14px;
 }
 
-/* Tooltip pills */
+/* Tooltip (desktop/tablet) */
 .pill.tip {
     position: relative;
     cursor: help;
     outline: none;
 }
 
-/* Tooltip: default (desktop/tablet) centers above */
 .pill.tip::after {
     content: attr(data-tip);
     position: absolute;
@@ -191,6 +198,7 @@ img#sprite {
     transform: translateX(-50%);
     bottom: calc(100% + 12px);
     width: min(420px, 80vw);
+    max-width: calc(100vw - 32px);
     background: rgba(10, 12, 18, .96);
     border: 1px solid rgba(255, 255, 255, .18);
     border-radius: 14px;
@@ -199,11 +207,13 @@ img#sprite {
     font-size: 12px;
     line-height: 1.35;
     white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
     box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
     opacity: 0;
     pointer-events: none;
     transition: opacity .12s ease;
-    z-index: 20;
+    z-index: 9999;
 }
 
 .pill.tip::before {
@@ -220,7 +230,7 @@ img#sprite {
     opacity: 0;
     pointer-events: none;
     transition: opacity .12s ease;
-    z-index: 21;
+    z-index: 10000;
 }
 
 .pill.tip:hover::after,
@@ -273,7 +283,7 @@ img#sprite {
     transition: width .35s ease;
 }
 
-/* Buttons: big tap targets */
+/* Buttons */
 .actions {
     display: flex;
     gap: 12px;
@@ -323,12 +333,59 @@ button:disabled {
 }
 
 /* =========================
-   Mobile responsiveness
+   Desktop: NO JUMP, NO SCROLL
+   - keep details in layout even when "hidden"
+   - stretch sprite panel to match right column height
+   ========================= */
+@media (min-width: 761px) {
+    .top {
+        align-items: stretch;
+    }
+
+    .spriteWrap {
+        height: 100%;
+    }
+
+    .side {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    /* keep details in layout so Show doesn't change height */
+    .details {
+        display: block;
+        transition: opacity .12s ease;
+    }
+
+    .details.hidden {
+        display: block;
+        /* override display:none */
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .details:not(.hidden) {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* buttons naturally stay in same place because layout height is already full */
+    .actions {
+        justify-content: flex-end;
+    }
+}
+
+/* =========================
+   Mobile
    ========================= */
 @media (max-width: 760px) {
     body {
         padding: 16px;
         place-items: stretch;
+        padding-bottom: calc(16px + 78px + env(safe-area-inset-bottom));
     }
 
     .app {
@@ -346,16 +403,11 @@ button:disabled {
         font-size: 20px;
     }
 
-    .subtitle {
-        font-size: 12px;
-    }
-
     .card {
         padding: 16px;
         border-radius: 18px;
     }
 
-    /* Stack sprite over details */
     .top {
         grid-template-columns: 1fr;
         gap: 14px;
@@ -376,7 +428,6 @@ button:disabled {
         font-size: 26px;
     }
 
-    /* Slightly smaller type icons but still big */
     .types {
         gap: 10px;
         margin-bottom: 10px;
@@ -387,36 +438,65 @@ button:disabled {
         padding: 7px 14px;
     }
 
-    /* Stats rows fit better */
     .statRow {
         grid-template-columns: 78px 44px 1fr;
         gap: 10px;
     }
 
-    /* Buttons full width for easy tapping */
+    /* fixed bottom action bar on mobile */
     .actions {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        z-index: 9998;
+
+        margin: 0;
+        padding: 10px;
+
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, .14);
+        background: rgba(10, 12, 18, 0.78);
+        backdrop-filter: blur(8px);
+
         justify-content: stretch;
     }
 
-    button {
-        flex: 1 1 auto;
+    .actions button {
         width: 100%;
+        flex: 1 1 auto;
         padding: 13px 16px;
-        border-radius: 14px;
     }
 
-    /* Tooltip: align left so it doesn’t clip off-screen */
+    /* mobile tooltip: fixed pop-up above the button bar */
     .pill.tip::after {
-        left: 0;
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: calc(12px + env(safe-area-inset-bottom) + 110px);
+
         transform: none;
-        bottom: calc(100% + 10px);
-        width: min(520px, 86vw);
+        width: auto;
+        max-width: none;
+
+        max-height: 42vh;
+        overflow-y: auto;
+        pointer-events: auto;
     }
 
     .pill.tip::before {
-        left: 18px;
-        transform: rotate(45deg);
-        bottom: calc(100% + 5px);
+        display: none;
+    }
+
+    /* disable hover-open on mobile; keep tap (.open) + focus */
+    .pill.tip:hover::after,
+    .pill.tip:hover::before {
+        opacity: 0;
+    }
+
+    .pill.tip.open::after,
+    .pill.tip:focus::after {
+        opacity: 1;
     }
 }
 
