@@ -1,24 +1,30 @@
 const POKEAPI = "https://pokeapi.co/api/v2";
 const BASE_STAT_CAP = 255;
 
-const REG_F_EXTRAS = new Set([
+const REG_I_HOME_SPECIES = new Set([
+  "raichu","meowth","persian",
+  "growlithe","arcanine","voltorb","electrode",
+  "weezing",
+  "articuno","zapdos","moltres",
+  "mewtwo",
+  "typhlosion","sneasel",
   "raikou","entei","suicune",
+  "lugia","ho-oh",
   "regirock","regice","registeel",
   "latias","latios",
-  "regigigas",
+  "kyogre","groudon","rayquaza",
+  "uxie","mesprit","azelf",
+  "dialga","palkia","heatran","regigigas","giratina","cresselia",
+  "samurott","lilligant","zorua","zoroark","braviary",
   "cobalion","terrakion","virizion",
-]);
-
-const REG_F_BANNED_SPECIES = new Set([
-  "mewtwo","mew","lugia","ho-oh","kyogre","groudon",
-  "rayquaza","jirachi","deoxys",
-  "dialga","palkia","giratina",
-  "phione","manaphy","darkrai","shaymin","arceus",
-  "reshiram","zekrom","kyurem",
-  "keldeo","meloetta","diancie","hoopa","volcanion",
+  "tornadus","thundurus","reshiram","zekrom","landorus","kyurem",
+  "sliggoo","goodra","avalugg","decidueye",
   "cosmog","cosmoem","solgaleo","lunala","necrozma",
-  "magearna","zacian","zamazenta","eternatus",
-  "zarude","calyrex",
+  "perrserker",
+  "zacian","zamazenta","eternatus",
+  "kubfu","urshifu",
+  "regieleki","regidrago","glastrier","spectrier","calyrex",
+  "wyrdeer","ursaluna","sneasler","enamorus",
   "koraidon","miraidon","terapagos",
 ]);
 
@@ -157,16 +163,16 @@ async function getPokedexSpeciesSet(key) {
 }
 
 function savePoolToLocalStorage(arr) {
-  const payload = { v: 1, ts: Date.now(), pool: arr };
-  localStorage.setItem("regf_pool_cache", JSON.stringify(payload));
+  const payload = { v: 2, ts: Date.now(), pool: arr };
+  localStorage.setItem("regi_pool_cache", JSON.stringify(payload));
 }
 
 function loadPoolFromLocalStorage() {
   try {
-    const raw = localStorage.getItem("regf_pool_cache");
+    const raw = localStorage.getItem("regi_pool_cache");
     if (!raw) return null;
     const j = JSON.parse(raw);
-    if (!j || j.v !== 1 || !Array.isArray(j.pool)) return null;
+    if (!j || j.v !== 2 || !Array.isArray(j.pool)) return null;
 
     const ageDays = (Date.now() - (j.ts || 0)) / (1000 * 60 * 60 * 24);
     if (ageDays > 30) return null;
@@ -177,11 +183,11 @@ function loadPoolFromLocalStorage() {
   }
 }
 
-async function buildRegFPool() {
+async function buildRegIPool() {
   const cached = loadPoolFromLocalStorage();
   if (cached && cached.length) return cached;
 
-  setLoading(true, "Building Regulation F pool…");
+  setLoading(true, "Building Regulation I pool…");
 
   const sets = await Promise.all(
     POKEDEX_KEYS.map(async (k) => {
@@ -196,8 +202,7 @@ async function buildRegFPool() {
 
   const union = new Set();
   for (const s of sets) for (const x of s) union.add(x);
-  for (const x of REG_F_EXTRAS) union.add(x);
-  for (const b of REG_F_BANNED_SPECIES) union.delete(b);
+  for (const x of REG_I_HOME_SPECIES) union.add(x);
 
   const arr = Array.from(union).sort();
   savePoolToLocalStorage(arr);
@@ -221,11 +226,14 @@ async function isInSV(pokemonName) {
 async function pickSVVarietyForSpecies(speciesName) {
   const s = await getSpecies(speciesName);
   const vars = s.varieties || [];
+  const eligible = [];
 
   for (const v of vars) {
     const pkm = v?.pokemon?.name;
-    if (pkm && (await isInSV(pkm))) return pkm;
+    if (pkm && (await isInSV(pkm))) eligible.push(pkm);
   }
+
+  if (eligible.length) return eligible[Math.floor(Math.random() * eligible.length)];
 
   const def = vars.find((v) => v.is_default)?.pokemon?.name;
   return def || speciesName;
@@ -304,7 +312,7 @@ function renderPokemon(payload) {
     stats.appendChild(row);
   }
 
-  el("hint").textContent = `Pool: Regulation F • Data: PokéAPI • Type icons: Pokémon Showdown`;
+  el("hint").textContent = `Pool: Regulation I • Data: PokéAPI • Type icons: Pokémon Showdown`;
 }
 
 async function loadNext() {
@@ -312,14 +320,12 @@ async function loadNext() {
   setLoading(true, "Loading Pokémon…");
 
   try {
-    if (!pool.length) pool = await buildRegFPool();
-    if (!pool.length) throw new Error("Reg F pool is empty.");
+    if (!pool.length) pool = await buildRegIPool();
+    if (!pool.length) throw new Error("Reg I pool is empty.");
 
     let lastErr = null;
     for (let attempt = 0; attempt < 15; attempt++) {
       const species = pool[Math.floor(Math.random() * pool.length)];
-      if (REG_F_BANNED_SPECIES.has(species)) continue;
-
       try {
         const pokemonName = await pickSVVarietyForSpecies(species);
         const p = await getPokemon(pokemonName);
@@ -388,7 +394,7 @@ el("nextBtn").addEventListener("click", loadNext);
 (async () => {
   setLoading(true, "Preparing…");
   try {
-    pool = await buildRegFPool();
+    pool = await buildRegIPool();
     await loadNext();
   } finally {
     setLoading(false);

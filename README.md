@@ -1,10 +1,10 @@
-# PokéVGC Quiz (Regulation F) — Static
+# PokéVGC Quiz (Regulation I) — Static
 
-A lightweight, fully static quiz app to help memorize Pokémon **types**, **abilities**, and **base stats** for **VGC Regulation F**.
+A lightweight, fully static quiz app to help memorize Pokémon **types**, **abilities**, and **base stats** for **VGC Regulation I**.
 
 - Shows a random Pokémon image
 - **Show** reveals: name, type icons, abilities (with hover/tap descriptions), and base stat bars
-- **Next** loads another Regulation F Pokémon
+- **Next** loads another Regulation I Pokémon
 - No backend — runs as a static site and fetches data directly from PokéAPI
 
 ## Demo / Hosting
@@ -60,7 +60,7 @@ You can also move the contents to the repo root if you want GitHub Pages to serv
 
 ## Notes
 
-- The first load can take a bit longer because the app builds the Regulation F pool in the browser.
+- The first load can take a bit longer because the app builds the Regulation I pool in the browser.
 - After the first run it caches the pool in `localStorage` for faster loading.
 
 ## License
